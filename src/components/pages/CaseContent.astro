@@ -26,7 +26,7 @@ const meta = [
 
 <BaseLayout title={d.title} description={d.summary} ogType="article">
   <article class="case-page">
-    <!-- ===================== CABEÇALHO ===================== -->
+    {/* CABEÇALHO */}
     <header class="ch">
       <div class="container">
         <a class="ch__back" href={localizedPath(lang, route(lang, 'projects'))}>
@@ -89,7 +89,7 @@ const meta = [
       </div>
     </header>
 
-    <!-- ===================== RESULTADO ===================== -->
+    {/* RESULTADO */}
     {
       d.impact.length > 0 && (
         <section class="impact">
@@ -108,7 +108,7 @@ const meta = [
       )
     }
 
-    <!-- ===================== CORPO ===================== -->
+    {/* CORPO */}
     <div class="container container--narrow case-body">
       {
         d.confidential && (
@@ -123,7 +123,7 @@ const meta = [
       </div>
     </div>
 
-    <!-- ===================== PRÓXIMO ===================== -->
+    {/* PRÓXIMO */}
     {
       next && (
         <nav class="next" aria-label={t('case.next')}>
