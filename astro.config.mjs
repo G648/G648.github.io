@@ -1,12 +1,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// TODO: troque pelo seu domínio final.
-// GitHub Pages em usuario.github.io  -> site: 'https://usuario.github.io', base: '/'
-// GitHub Pages em usuario.github.io/portfolio -> site: 'https://usuario.github.io', base: '/portfolio'
-// Domínio próprio -> site: 'https://seudominio.com', base: '/'
+// Publicado em https://g648.github.io (repositório G648/G648.github.io).
+// Se um dia migrar para domínio próprio: troque `site` e crie public/CNAME.
+// Se mudar para um repositório comum (ex.: G648/portfolio), o endereço vira
+// https://g648.github.io/portfolio e `base` precisa virar '/portfolio'.
 export default defineConfig({
-  site: 'https://SEU-USUARIO.github.io',
+  site: 'https://g648.github.io',
   base: '/',
   trailingSlash: 'ignore',
   i18n: {
