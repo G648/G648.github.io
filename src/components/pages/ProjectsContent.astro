@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseCard from '../CaseCard.astro';
+import { AREAS, type Area } from '../../consts';
+import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
+import { getCases, caseSlug, countByArea } from '../../lib/cases';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const cases = await getCases(lang);
+const counts = countByArea(cases);
+const activeAreas = (Object.keys(AREAS) as Area[]).filter((a) => counts[a] > 0);
+---
+
+<BaseLayout title={t('cases.title')} description={t('cases.lead')}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Carteira' : 'Portfolio'}</span>
+        <h1 class="h1">{t('cases.title')}</h1>
+        <p class="lead">{t('cases.lead')}</p>
+      </div>
+
+      {
+        activeAreas.length > 1 && (
+          <div class="filters" role="group" aria-label={lang === 'pt' ? 'Filtrar por área' : 'Filter by area'}>
+            <button class="chip is-on" type="button" data-area="all" aria-pressed="true">
+              {t('cases.filter.all')}
+              <span class="chip__n mono">{cases.length}</span>
+            </button>
+            {activeAreas.map((a) => (
+              <button class="chip" type="button" data-area={a} aria-pressed="false">
+                {AREAS[a][lang]}
+                <span class="chip__n mono">{counts[a]}</span>
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        cases.length > 0 ? (
+          <div class="grid grid--3" id="case-grid">
+            {cases.map((c, i) => (
+              <div class="case-slot" data-areas={c.data.areas.join(' ')}>
+                <CaseCard
+                  href={localizedPath(lang, route(lang, 'projects'), caseSlug(c))}
+                  lang={lang}
+                  title={c.data.title}
+                  summary={c.data.summary}
+                  headline={c.data.headline}
+                  areas={c.data.areas}
+                  stack={c.data.stack}
+                  period={c.data.period}
+                  index={i + 1}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p class="muted">{t('cases.empty')}</p>
+        )
+      }
+
+      <p class="empty muted" id="filter-empty" hidden>{t('cases.empty')}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: clamp(26px, 3.4vw, 38px);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg-dim);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition:
+      color 0.16s var(--ease),
+      border-color 0.16s var(--ease),
+      background 0.16s var(--ease);
+  }
+
+  .chip:hover {
+    color: var(--fg);
+    border-color: var(--line-strong);
+  }
+
+  .chip.is-on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .chip__n {
+    font-size: 0.68rem;
+    opacity: 0.7;
+  }
+
+  .case-slot {
+    display: flex;
+  }
+
+  .case-slot > :global(*) {
+    width: 100%;
+  }
+
+  .case-slot[hidden] {
+    display: none;
+  }
+
+  .empty {
+    margin-top: 8px;
+  }
+</style>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
+  const slots = Array.from(document.querySelectorAll<HTMLElement>('.case-slot'));
+  const empty = document.getElementById('filter-empty');
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const area = chip.dataset.area ?? 'all';
+
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+
+      let shown = 0;
+      slots.forEach((slot) => {
+        const areas = (slot.dataset.areas ?? '').split(' ');
+        const show = area === 'all' || areas.includes(area);
+        slot.hidden = !show;
+        if (show) shown += 1;
+      });
+
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+</script>

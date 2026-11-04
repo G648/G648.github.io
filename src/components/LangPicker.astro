@@ -1,0 +1,44 @@
+---
+import { getLangFromUrl, alternatePath, otherLang, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const other = otherLang(lang);
+const href = alternatePath(Astro.url, lang, other);
+const t = useTranslations(lang);
+---
+
+<a class="lang" href={href} hreflang={other} aria-label={t('lang.switch')} title={t('lang.switch')}>
+  <span class={lang === 'pt' ? 'is-on' : ''}>PT</span>
+  <span class="lang__sep" aria-hidden="true">/</span>
+  <span class={lang === 'en' ? 'is-on' : ''}>EN</span>
+</a>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding-inline: 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    color: var(--fg-mute);
+    transition: border-color 0.18s var(--ease);
+  }
+
+  .lang:hover {
+    border-color: var(--line-strong);
+  }
+
+  .lang .is-on {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .lang__sep {
+    opacity: 0.4;
+  }
+</style>

@@ -1,0 +1,44 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+/**
+ * Estudos de caso.
+ *
+ * Caminho = idioma + slug:   src/content/cases/pt/churn-telecom.md
+ *                            src/content/cases/en/churn-telecom.md
+ *
+ * Use o MESMO nome de arquivo nos dois idiomas para o seletor de idioma
+ * levar o leitor ao caso equivalente.
+ */
+const cases = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/cases' }),
+  schema: z.object({
+    title: z.string(),
+    /** Uma frase. Aparece no card e no preview do LinkedIn. */
+    summary: z.string(),
+    /** Frase-resultado curta e numérica. Ex.: "Churn caiu 18% em dois trimestres". */
+    headline: z.string(),
+    areas: z.array(z.enum(['bi', 'engineering', 'ds', 'ai'])).nonempty(),
+    stack: z.array(z.string()).default([]),
+    role: z.string(),
+    period: z.string(),
+    /** Setor ou tipo de cliente, sem expor o nome se houver NDA. */
+    context: z.string(),
+    /** Até 3 números. Viram os blocos de destaque no topo do caso. */
+    impact: z
+      .array(z.object({ value: z.string(), label: z.string() }))
+      .max(3)
+      .default([]),
+    repo: z.string().url().optional(),
+    demo: z.string().url().optional(),
+    /** true mostra o aviso de confidencialidade. */
+    confidential: z.boolean().default(false),
+    featured: z.boolean().default(false),
+    /** Menor aparece primeiro. */
+    order: z.number().default(99),
+    draft: z.boolean().default(false),
+    published: z.coerce.date(),
+  }),
+});
+
+export const collections = { cases };

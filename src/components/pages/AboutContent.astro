@@ -1,0 +1,320 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import { SITE, CONTACT, EXPERIENCE, EDUCATION, CERTIFICATIONS, LANGUAGES, STACK } from '../../consts';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+/**
+ * Escrito a partir do seu currículo. Ajuste o que não soar como você —
+ * é o texto mais pessoal do site e precisa sair na sua voz.
+ */
+const bio = {
+  pt: [
+    'O problema que me interessa mora entre o modelo que funciona no notebook e o time que precisa operá-lo na segunda-feira de manhã. Quase todo projeto de dados morre nessa distância.',
+    'Cheguei aqui pelo caminho de baixo: comecei em suporte técnico e infraestrutura de redes, passei por desenvolvimento full-stack em Java e React com deploy em nuvem, e hoje sou instrutor no SENAI em Ciência de Dados, IA e cibersegurança. Escrevo do zero as trilhas técnicas de IA aplicada que ensino — previsão com séries temporais, visão computacional, aprendizado por reforço.',
+    'Esse percurso deixou uma marca: não me interessa modelo que só roda na minha máquina. Se não dá para versionar, subir e explicar para quem vai manter, não está pronto.',
+    'Hoje curso Big Data e Inteligência Analítica na São Judas. Procuro projetos de IA aplicada e dados em que o resultado precise sobreviver à minha saída — e times que queiram aprender a mantê-lo.',
+  ],
+  en: [
+    'The problem that interests me lives between the model that works in the notebook and the team that has to run it on Monday morning. Most data projects die in that gap.',
+    'I got here the long way: I started in technical support and network infrastructure, moved through full-stack development in Java and React with cloud deployment, and today I teach Data Science, AI and cybersecurity at SENAI. I write the applied-AI technical tracks I teach from scratch — time-series forecasting, computer vision, reinforcement learning.',
+    'That path left a mark: I have no interest in a model that only runs on my machine. If it cannot be versioned, deployed and explained to whoever will maintain it, it is not finished.',
+    'I am currently studying Big Data and Analytical Intelligence at São Judas. I look for applied AI and data projects where the result has to outlive my involvement — and teams that want to learn to maintain it.',
+  ],
+};
+---
+
+<BaseLayout title={t('about.title')} description={SITE.role[lang]}>
+  <section class="section">
+    <div class="container">
+      <div class="about">
+        <div class="about__main">
+          <span class="eyebrow">{t('about.title')}</span>
+          <h1 class="h1 about__name">{SITE.name}</h1>
+          <p class="lead about__role">{SITE.role[lang]}</p>
+
+          <div class="about__bio">
+            {bio[lang].map((p) => <p>{p}</p>)}
+          </div>
+
+          <div class="btn-row about__actions">
+            <a class="btn btn--primary" href={`mailto:${CONTACT.email}`}>
+              <Icon name="mail" size={16} />
+              {t('contact.email')}
+            </a>
+            <a
+              class="btn btn--ghost"
+              href={`https://www.linkedin.com/in/${CONTACT.linkedin}`}
+              target="_blank"
+              rel="noopener"
+            >
+              <Icon name="linkedin" size={16} />
+              LinkedIn
+            </a>
+            <a
+              class="btn btn--ghost"
+              href={`https://github.com/${CONTACT.github}`}
+              target="_blank"
+              rel="noopener"
+            >
+              <Icon name="github" size={16} />
+              GitHub
+            </a>
+            <!-- TODO: coloque seu CV em public/cv.pdf para este botão funcionar -->
+            <a class="btn btn--ghost" href={`${import.meta.env.BASE_URL.replace(/\/+$/, '')}/cv.pdf`} download>
+              {t('about.cv')}
+            </a>
+          </div>
+        </div>
+
+        <aside class="about__side">
+          <div class="card about__facts">
+            <dl>
+              <div>
+                <dt class="mono">{lang === 'pt' ? 'Base' : 'Based in'}</dt>
+                <dd>{SITE.location[lang]}</dd>
+              </div>
+              <div>
+                <dt class="mono">{lang === 'pt' ? 'Status' : 'Status'}</dt>
+                <dd>{SITE.availability[lang]}</dd>
+              </div>
+              <div>
+                <dt class="mono">{lang === 'pt' ? 'Idiomas' : 'Languages'}</dt>
+                <dd>{LANGUAGES[lang]}</dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TRAJETÓRIA ===================== -->
+  <section class="section section--line">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Experiência' : 'Experience'}</span>
+        <h2 class="h2">{t('about.experience')}</h2>
+      </div>
+
+      <ol class="timeline">
+        {
+          EXPERIENCE.map((e) => (
+            <li class="tl">
+              <div class="tl__when mono">{e.period}</div>
+              <div class="tl__what">
+                <h3 class="h3">
+                  {e.role[lang]} <span class="tl__org">· {e.org}</span>
+                </h3>
+                <p class="muted">{e.body[lang]}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== FORMAÇÃO ===================== -->
+  {
+    EDUCATION.length > 0 && (
+      <section class="section section--line">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">{lang === 'pt' ? 'Base técnica' : 'Foundation'}</span>
+            <h2 class="h2">{t('about.education')}</h2>
+          </div>
+
+          <ol class="timeline">
+            {EDUCATION.map((e) => (
+              <li class="tl">
+                <div class="tl__when mono">{e.period}</div>
+                <div class="tl__what">
+                  <h3 class="h3">{e.title[lang]}</h3>
+                  <p class="muted">{e.org}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          {CERTIFICATIONS.length > 0 && (
+            <div class="certs">
+              <h3 class="certs__title mono">
+                {lang === 'pt' ? 'Certificações' : 'Certifications'}
+              </h3>
+              <ul class="certs__list">
+                {CERTIFICATIONS.map((c) => (
+                  <li>
+                    <Icon name="check" size={15} />
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ===================== FERRAMENTAL ===================== -->
+  <section class="section section--line">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Ferramental' : 'Toolbox'}</span>
+        <h2 class="h2">{t('stack.title')}</h2>
+      </div>
+
+      <div class="grid grid--2">
+        {
+          STACK.map((g) => (
+            <div class="card">
+              <h3 class="h3">{g.group[lang]}</h3>
+              <div class="tag-row" style="margin-top: 14px">
+                {g.items.map((i) => (
+                  <span class="tag">{i}</span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .about__name {
+    margin-top: 16px;
+  }
+
+  .about__role {
+    margin-top: 12px;
+    color: var(--accent);
+  }
+
+  .about__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 26px;
+    font-size: 1.03rem;
+    line-height: 1.72;
+    color: var(--fg-dim);
+    max-width: 66ch;
+  }
+
+  .about__actions {
+    margin-top: 30px;
+  }
+
+  .about__facts dl {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .about__facts dt {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-mute);
+  }
+
+  .about__facts dd {
+    margin: 5px 0 0;
+    font-size: 0.94rem;
+    color: var(--fg);
+    line-height: 1.5;
+  }
+
+  /* ---------- timeline ---------- */
+  .timeline {
+    display: grid;
+  }
+
+  .tl {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: clamp(14px, 2.5vw, 28px);
+    padding-block: clamp(20px, 2.4vw, 28px);
+    border-top: 1px solid var(--line);
+  }
+
+  .tl:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tl__when {
+    color: var(--fg-mute);
+    font-size: 0.78rem;
+    padding-top: 5px;
+  }
+
+  .tl__what {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-width: 70ch;
+  }
+
+  .tl__org {
+    color: var(--fg-mute);
+    font-weight: 400;
+  }
+
+  /* ---------- certificações ---------- */
+  .certs {
+    margin-top: clamp(30px, 4vw, 44px);
+  }
+
+  .certs__title {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-mute);
+    font-weight: 500;
+  }
+
+  .certs__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 11px clamp(20px, 3vw, 40px);
+    margin-top: 16px;
+  }
+
+  .certs__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.93rem;
+    color: var(--fg-dim);
+    line-height: 1.45;
+  }
+
+  .certs__list li :global(svg) {
+    color: var(--signal);
+    flex: none;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+    .tl {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+  }
+</style>

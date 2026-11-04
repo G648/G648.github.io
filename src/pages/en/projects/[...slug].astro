@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CaseContent from '../../../components/pages/CaseContent.astro';
+import { getCases, caseSlug } from '../../../lib/cases';
+
+export const getStaticPaths = (async () => {
+  const cases = await getCases('en');
+  return cases.map((entry, i) => ({
+    params: { slug: caseSlug(entry) },
+    props: {
+      entry,
+      next: cases.length > 1 ? cases[(i + 1) % cases.length] : undefined,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, next } = Astro.props;
+---
+
+<CaseContent entry={entry} next={next} />

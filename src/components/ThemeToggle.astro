@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<button class="theme" type="button" aria-label={t('theme.toggle')} title={t('theme.toggle')}>
+  <span class="theme__ico theme__ico--sun"><Icon name="sun" size={17} /></span>
+  <span class="theme__ico theme__ico--moon"><Icon name="moon" size={17} /></span>
+</button>
+
+<style>
+  .theme {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg-dim);
+    cursor: pointer;
+    transition:
+      color 0.18s var(--ease),
+      border-color 0.18s var(--ease);
+  }
+
+  .theme:hover {
+    color: var(--fg);
+    border-color: var(--line-strong);
+  }
+
+  .theme__ico {
+    display: none;
+    grid-area: 1 / 1;
+  }
+
+  /* escuro ativo -> oferece o sol */
+  :global(:root[data-theme='dark']) .theme__ico--sun,
+  :global(:root:not([data-theme='light'])) .theme__ico--sun {
+    display: block;
+  }
+
+  :global(:root[data-theme='light']) .theme__ico--moon {
+    display: block;
+  }
+
+  :global(:root[data-theme='light']) .theme__ico--sun {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .theme__ico--sun {
+      display: none;
+    }
+    :global(:root:not([data-theme])) .theme__ico--moon {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.theme');
+
+  const current = (): 'light' | 'dark' => {
+    const set = document.documentElement.dataset.theme;
+    if (set === 'light' || set === 'dark') return set;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  };
+
+  btn?.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* navegação privada: tema vale só nesta página */
+    }
+  });
+</script>

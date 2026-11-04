@@ -1,0 +1,19 @@
+# build
+dist/
+.astro/
+
+# deps
+node_modules/
+
+# ambiente
+.env
+.env.production
+.DS_Store
+Thumbs.db
+
+# dados brutos (nunca commitar dado de cliente)
+data/raw/
+*.csv.gz
+
+# estado de ferramentas locais
+.impeccable/

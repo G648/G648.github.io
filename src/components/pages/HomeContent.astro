@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import CaseCard from '../CaseCard.astro';
+import { SITE, visibleStats, STACK, PILLARS, AREAS } from '../../consts';
+import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
+import { getFeaturedCases, caseSlug } from '../../lib/cases';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const featured = await getFeaturedCases(lang, 3);
+const stats = visibleStats();
+
+const pipeline =
+  lang === 'pt'
+    ? ['ingestão', 'modelagem', 'análise', 'decisão']
+    : ['ingest', 'model', 'analyze', 'decide'];
+---
+
+<BaseLayout title={SITE.role[lang]} description={t('hero.lead')}>
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="grid-backdrop"></div>
+    <div class="container hero__inner">
+      <p class="badge">
+        <span class="badge__dot" aria-hidden="true"></span>
+        {SITE.availability[lang]}
+      </p>
+
+      <h1 class="h-display hero__title">
+        {t('hero.title.a')}<br />
+        <span class="hero__accent">{t('hero.title.b')}</span>
+      </h1>
+
+      <p class="lead hero__lead">{t('hero.lead')}</p>
+
+      <div class="btn-row hero__cta">
+        <a class="btn btn--primary" href={localizedPath(lang, route(lang, 'projects'))}>
+          {t('hero.cta.primary')}
+          <Icon name="arrowRight" size={16} />
+        </a>
+        <a class="btn btn--ghost" href={localizedPath(lang, route(lang, 'services'))}>
+          {t('hero.cta.secondary')}
+        </a>
+      </div>
+
+      <ol class="pipeline" aria-label={lang === 'pt' ? 'Cadeia de trabalho' : 'Work chain'}>
+        {
+          pipeline.map((step, i) => (
+            <li class="pipeline__step">
+              <span class="pipeline__num mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="pipeline__label mono">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== NÚMEROS ===================== -->
+  {
+    stats.length > 0 && (
+      <section class="stats-band">
+        <div class="container stats-band__inner">
+          {stats.map((s) => (
+            <div class="stat">
+              <p class="stat__value">{s.value}</p>
+              <p class="stat__label">{s.label[lang]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ===================== PILARES ===================== -->
+  <section class="section" id="pillars">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Atuação' : 'Practice'}</span>
+        <h2 class="h2">{t('pillars.title')}</h2>
+        <p class="lead">{t('pillars.lead')}</p>
+      </div>
+
+      <div class="grid grid--2">
+        {
+          PILLARS.map((p) => (
+            <article class="pillar card">
+              <span class="pillar__icon">
+                <Icon name={p.icon} size={19} />
+              </span>
+              <h3 class="h3">{AREAS[p.area][lang]}</h3>
+              <p class="pillar__body">{p.body[lang]}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROJETOS EM DESTAQUE ===================== -->
+  <section class="section" id="cases">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Carteira' : 'Portfolio'}</span>
+        <div class="section-head__row">
+          <h2 class="h2">{t('cases.title')}</h2>
+          <a class="link-arrow" href={localizedPath(lang, route(lang, 'projects'))}>
+            {t('cases.viewAll')}
+            <Icon name="arrowRight" size={15} />
+          </a>
+        </div>
+        <p class="lead">{t('cases.lead')}</p>
+      </div>
+
+      {
+        featured.length > 0 ? (
+          <div class="grid grid--3">
+            {featured.map((c, i) => (
+              <CaseCard
+                href={localizedPath(lang, route(lang, 'projects'), caseSlug(c))}
+                lang={lang}
+                title={c.data.title}
+                summary={c.data.summary}
+                headline={c.data.headline}
+                areas={c.data.areas}
+                stack={c.data.stack}
+                period={c.data.period}
+                index={i + 1}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="muted">{t('cases.empty')}</p>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ===================== STACK ===================== -->
+  <section class="section section--line">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{lang === 'pt' ? 'Ferramental' : 'Toolbox'}</span>
+        <h2 class="h2">{t('stack.title')}</h2>
+        <p class="lead">{t('stack.lead')}</p>
+      </div>
+
+      <div class="grid grid--4">
+        {
+          STACK.map((g) => (
+            <div class="stack-group">
+              <h3 class="stack-group__title mono">{g.group[lang]}</h3>
+              <ul class="stack-group__list">
+                {g.items.map((i) => (
+                  <li>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="section">
+    <div class="container">
+      <div class="cta">
+        <div class="cta__text">
+          <h2 class="h2">{t('services.cta.title')}</h2>
+          <p class="lead">{t('services.cta.lead')}</p>
+        </div>
+        <a class="btn btn--primary" href={localizedPath(lang, route(lang, 'services'))}>
+          {t('services.cta.button')}
+          <Icon name="arrowRight" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(56px, 9vw, 112px) clamp(44px, 6vw, 80px);
+  }
+
+  .hero__inner {
+    position: relative;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 14px 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg-elev);
+    font-size: 0.8rem;
+    color: var(--fg-dim);
+  }
+
+  .badge__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px var(--signal-soft);
+  }
+
+  .hero__title {
+    margin-top: 26px;
+    max-width: 19ch;
+  }
+
+  .hero__accent {
+    color: var(--accent);
+  }
+
+  .hero__lead {
+    margin-top: 22px;
+    font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+  }
+
+  .hero__cta {
+    margin-top: 32px;
+  }
+
+  /* ---------- pipeline ---------- */
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 0;
+    margin-top: clamp(44px, 6vw, 68px);
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  .pipeline__step {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-right: 26px;
+    position: relative;
+  }
+
+  .pipeline__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 9px;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-top: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line-strong);
+    rotate: 45deg;
+  }
+
+  .pipeline__num {
+    color: var(--accent);
+    font-size: 0.68rem;
+  }
+
+  .pipeline__label {
+    color: var(--fg-dim);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- faixa de números ---------- */
+  .stats-band {
+    border-block: 1px solid var(--line);
+    background: var(--bg-elev);
+  }
+
+  .stats-band__inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  }
+
+  .stat {
+    padding: clamp(24px, 3.4vw, 38px) clamp(14px, 2vw, 26px);
+    border-left: 1px solid var(--line);
+  }
+
+  .stat:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  /* ---------- pilares ---------- */
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pillar:hover {
+    border-color: var(--line-strong);
+  }
+
+  .pillar__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .pillar__body {
+    color: var(--fg-dim);
+    font-size: 0.95rem;
+    line-height: 1.62;
+  }
+
+  /* ---------- stack ---------- */
+  .stack-group__title {
+    color: var(--fg-mute);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+  }
+
+  .stack-group__list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  .stack-group__list li {
+    font-size: 0.93rem;
+    color: var(--fg-dim);
+  }
+
+  /* ---------- cta ---------- */
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 48px);
+    flex-wrap: wrap;
+    padding: clamp(28px, 4vw, 48px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 140% at 0% 0%, var(--accent-soft), transparent 58%),
+      var(--bg-elev);
+  }
+
+  .cta__text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .stat {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-inline: 0;
+    }
+    .stat:first-child {
+      border-top: 0;
+    }
+    .hero__title {
+      max-width: none;
+    }
+  }
+</style>

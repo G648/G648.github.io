@@ -1,0 +1,154 @@
+---
+import Icon from './Icon.astro';
+import { SITE, CONTACT } from '../consts';
+import { getLangFromUrl, useTranslations, localizedPath, route } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+
+const socials = [
+  { icon: 'github' as const, label: t('contact.github'), href: `https://github.com/${CONTACT.github}` },
+  { icon: 'linkedin' as const, label: t('contact.linkedin'), href: `https://www.linkedin.com/in/${CONTACT.linkedin}` },
+  { icon: 'mail' as const, label: t('contact.email'), href: `mailto:${CONTACT.email}` },
+  ...(CONTACT.whatsapp
+    ? [{ icon: 'whatsapp' as const, label: t('contact.whatsapp'), href: `https://wa.me/${CONTACT.whatsapp}` }]
+    : []),
+];
+
+const links = [
+  { href: localizedPath(lang, route(lang, 'projects')), label: t('nav.projects') },
+  { href: localizedPath(lang, route(lang, 'services')), label: t('nav.services') },
+  { href: localizedPath(lang, route(lang, 'about')), label: t('nav.about') },
+];
+---
+
+<footer class="ftr">
+  <div class="container">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <p class="h3">{t('contact.title')}</p>
+        <p class="muted ftr__lead">{t('contact.lead')}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary btn--sm" href={`mailto:${CONTACT.email}`}>
+            <Icon name="mail" size={16} />
+            {CONTACT.email}
+          </a>
+          {
+            CONTACT.calendar && (
+              <a class="btn btn--ghost btn--sm" href={CONTACT.calendar} target="_blank" rel="noopener">
+                <Icon name="calendar" size={16} />
+                {t('contact.calendar')}
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <nav class="ftr__nav" aria-label={t('nav.menu')}>
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+
+      <ul class="ftr__social">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} title={s.label}>
+                <Icon name={s.icon} size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="ftr__bottom">
+      <span class="mono">© {year} {SITE.name}. {t('footer.rights')}</span>
+      <span class="mono ftr__built">{t('footer.built')}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    border-top: 1px solid var(--line);
+    margin-top: var(--section-y);
+    padding-block: clamp(44px, 6vw, 72px) 28px;
+    background: var(--bg-elev);
+  }
+
+  .ftr__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) auto auto;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .ftr__lead {
+    margin: 6px 0 18px;
+    font-size: 0.93rem;
+  }
+
+  .ftr__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ftr__nav a {
+    font-size: 0.92rem;
+    color: var(--fg-dim);
+    transition: color 0.16s var(--ease);
+  }
+
+  .ftr__nav a:hover {
+    color: var(--accent);
+  }
+
+  .ftr__social {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ftr__social a {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    color: var(--fg-dim);
+    transition:
+      color 0.16s var(--ease),
+      border-color 0.16s var(--ease);
+  }
+
+  .ftr__social a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .ftr__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: clamp(36px, 5vw, 56px);
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--fg-mute);
+    font-size: 0.76rem;
+  }
+
+  @media (max-width: 800px) {
+    .ftr__top {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .ftr__nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+  }
+</style>

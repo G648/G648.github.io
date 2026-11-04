@@ -1,0 +1,244 @@
+---
+import Icon from './Icon.astro';
+import LangPicker from './LangPicker.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE, CONTACT } from '../consts';
+import { getLangFromUrl, useTranslations, localizedPath, route } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const links = [
+  { href: localizedPath(lang, route(lang, 'projects')), label: t('nav.projects') },
+  { href: localizedPath(lang, route(lang, 'services')), label: t('nav.services') },
+  { href: localizedPath(lang, route(lang, 'about')), label: t('nav.about') },
+];
+
+const here = Astro.url.pathname.replace(/\/$/, '');
+const isActive = (href: string) => here === href.replace(/\/$/, '');
+const initials = SITE.name
+  .split(' ')
+  .filter(Boolean)
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+---
+
+<header class="hdr">
+  <div class="hdr__inner container">
+    <a class="brand" href={localizedPath(lang)}>
+      <span class="brand__mark">{initials}</span>
+      <span class="brand__text">
+        <strong>{SITE.name}</strong>
+        <span class="brand__role">{SITE.location[lang]}</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label={t('nav.menu')}>
+      {
+        links.map((l) => (
+          <a href={l.href} class:list={['nav__link', { 'is-active': isActive(l.href) }]}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hdr__actions">
+      <LangPicker />
+      <ThemeToggle />
+      <a class="btn btn--primary btn--sm hdr__cta" href={`mailto:${CONTACT.email}`}>
+        {t('nav.contact')}
+      </a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label={t('nav.menu')}>
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="mobile-nav" hidden>
+    <nav class="sheet__nav" aria-label={t('nav.menu')}>
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href={`mailto:${CONTACT.email}`} class="sheet__cta">
+        <Icon name="mail" size={18} />
+        {t('nav.contact')}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hdr__inner {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    height: 68px;
+  }
+
+  /* --- marca --- */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-right: auto;
+    min-width: 0;
+  }
+
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+  }
+
+  .brand__text strong {
+    font-size: 0.93rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand__role {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--fg-mute);
+    white-space: nowrap;
+  }
+
+  /* --- nav --- */
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav__link {
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 0.91rem;
+    color: var(--fg-dim);
+    transition:
+      color 0.16s var(--ease),
+      background 0.16s var(--ease);
+  }
+
+  .nav__link:hover {
+    color: var(--fg);
+    background: var(--bg-elev-2);
+  }
+
+  .nav__link.is-active {
+    color: var(--fg);
+    background: var(--accent-soft);
+  }
+
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .burger {
+    display: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg-dim);
+    cursor: pointer;
+  }
+
+  /* --- painel mobile --- */
+  .sheet {
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    padding: 10px var(--gutter) 22px;
+  }
+
+  .sheet[hidden] {
+    display: none;
+  }
+
+  .sheet__nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet__nav > a {
+    padding: 14px 2px;
+    font-size: 1.02rem;
+    color: var(--fg-dim);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sheet__nav > a:last-child {
+    border-bottom: 0;
+  }
+
+  .sheet__cta {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    color: var(--accent) !important;
+    font-weight: 560;
+  }
+
+  @media (max-width: 880px) {
+    .nav,
+    .hdr__cta {
+      display: none;
+    }
+    .burger {
+      display: grid;
+    }
+    .brand__role {
+      display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .brand__text strong {
+      max-width: 40vw;
+    }
+  }
+</style>
+
+<script>
+  const burger = document.querySelector<HTMLButtonElement>('.burger');
+  const sheet = document.getElementById('mobile-nav');
+
+  burger?.addEventListener('click', () => {
+    const open = burger.getAttribute('aria-expanded') === 'true';
+    burger.setAttribute('aria-expanded', String(!open));
+    if (sheet) sheet.hidden = open;
+  });
+</script>

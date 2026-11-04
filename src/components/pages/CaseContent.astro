@@ -1,0 +1,330 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import { AREAS } from '../../consts';
+import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
+import { caseSlug, type CaseEntry } from '../../lib/cases';
+
+interface Props {
+  entry: CaseEntry;
+  next?: CaseEntry;
+}
+
+const { entry, next } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { Content } = await render(entry);
+const d = entry.data;
+
+const meta = [
+  { label: t('case.role'), value: d.role },
+  { label: t('case.period'), value: d.period },
+  { label: t('case.client'), value: d.context },
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} ogType="article">
+  <article class="case-page">
+    <!-- ===================== CABEÇALHO ===================== -->
+    <header class="ch">
+      <div class="container">
+        <a class="ch__back" href={localizedPath(lang, route(lang, 'projects'))}>
+          <Icon name="arrowRight" size={15} class="ch__back-ico" />
+          {t('case.back')}
+        </a>
+
+        <div class="tag-row ch__areas">
+          {d.areas.map((a) => <span class="tag tag--accent">{AREAS[a][lang]}</span>)}
+        </div>
+
+        <h1 class="h1 ch__title">{d.title}</h1>
+        <p class="lead ch__summary">{d.summary}</p>
+
+        <p class="ch__headline">{d.headline}</p>
+
+        <dl class="ch__meta">
+          {
+            meta.map((m) => (
+              <div>
+                <dt class="mono">{m.label}</dt>
+                <dd>{m.value}</dd>
+              </div>
+            ))
+          }
+          {
+            d.stack.length > 0 && (
+              <div class="ch__meta-stack">
+                <dt class="mono">{t('case.stack')}</dt>
+                <dd>
+                  <div class="tag-row">
+                    {d.stack.map((s) => (
+                      <span class="tag">{s}</span>
+                    ))}
+                  </div>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+
+        {
+          (d.repo || d.demo) && (
+            <div class="btn-row ch__links">
+              {d.repo && (
+                <a class="btn btn--ghost btn--sm" href={d.repo} target="_blank" rel="noopener">
+                  <Icon name="github" size={15} />
+                  {t('case.repo')}
+                </a>
+              )}
+              {d.demo && (
+                <a class="btn btn--ghost btn--sm" href={d.demo} target="_blank" rel="noopener">
+                  <Icon name="arrowUpRight" size={15} />
+                  {t('case.demo')}
+                </a>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <!-- ===================== RESULTADO ===================== -->
+    {
+      d.impact.length > 0 && (
+        <section class="impact">
+          <div class="container">
+            <h2 class="impact__title mono">{t('case.impact')}</h2>
+            <div class="impact__grid">
+              {d.impact.map((i) => (
+                <div class="impact__item">
+                  <p class="impact__value">{i.value}</p>
+                  <p class="impact__label">{i.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- ===================== CORPO ===================== -->
+    <div class="container container--narrow case-body">
+      {
+        d.confidential && (
+          <p class="nda">
+            <Icon name="dot" size={14} />
+            <span>{t('case.nda')}</span>
+          </p>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <!-- ===================== PRÓXIMO ===================== -->
+    {
+      next && (
+        <nav class="next" aria-label={t('case.next')}>
+          <div class="container">
+            <a
+              class="next__link"
+              href={localizedPath(lang, route(lang, 'projects'), caseSlug(next))}
+            >
+              <span class="next__label mono">{t('case.next')}</span>
+              <span class="next__title h3">{next.data.title}</span>
+              <Icon name="arrowRight" size={18} class="next__ico" />
+            </a>
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  /* ---------- cabeçalho ---------- */
+  .ch {
+    padding-block: clamp(32px, 4.4vw, 56px) clamp(28px, 3.6vw, 44px);
+  }
+
+  .ch__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: var(--fg-mute);
+    transition: color 0.16s var(--ease);
+  }
+
+  .ch__back:hover {
+    color: var(--accent);
+  }
+
+  .ch__back-ico {
+    rotate: 180deg;
+  }
+
+  .ch__areas {
+    margin-top: 26px;
+  }
+
+  .ch__title {
+    margin-top: 16px;
+    max-width: 24ch;
+  }
+
+  .ch__summary {
+    margin-top: 16px;
+  }
+
+  .ch__headline {
+    margin-top: 26px;
+    padding-left: 15px;
+    border-left: 2px solid var(--signal);
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+    color: var(--signal);
+    max-width: 58ch;
+  }
+
+  .ch__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 22px clamp(20px, 3vw, 40px);
+    margin-top: clamp(32px, 4vw, 46px);
+    padding-top: clamp(24px, 3vw, 32px);
+    border-top: 1px solid var(--line);
+  }
+
+  .ch__meta dt {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-mute);
+  }
+
+  .ch__meta dd {
+    margin: 7px 0 0;
+    font-size: 0.95rem;
+    color: var(--fg);
+    line-height: 1.5;
+  }
+
+  .ch__meta-stack {
+    grid-column: 1 / -1;
+  }
+
+  .ch__links {
+    margin-top: 28px;
+  }
+
+  /* ---------- resultado ---------- */
+  .impact {
+    border-block: 1px solid var(--line);
+    background: var(--bg-elev);
+    padding-block: clamp(28px, 3.6vw, 44px);
+  }
+
+  .impact__title {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-mute);
+    font-weight: 500;
+  }
+
+  .impact__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: clamp(22px, 3vw, 44px);
+    margin-top: 22px;
+  }
+
+  .impact__value {
+    font-family: var(--font-mono);
+    font-size: clamp(1.9rem, 4vw, 2.7rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--signal);
+  }
+
+  .impact__label {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--fg-dim);
+    line-height: 1.45;
+    max-width: 30ch;
+  }
+
+  /* ---------- corpo ---------- */
+  .case-body {
+    padding-block: clamp(40px, 5.5vw, 76px);
+  }
+
+  .nda {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 16px;
+    margin-bottom: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg-elev-2);
+    font-size: 0.85rem;
+    color: var(--fg-mute);
+    line-height: 1.5;
+  }
+
+  .nda :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--fg-mute);
+  }
+
+  /* ---------- próximo ---------- */
+  .next {
+    border-top: 1px solid var(--line);
+  }
+
+  .next__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-block: clamp(26px, 3.4vw, 40px);
+    transition: color 0.16s var(--ease);
+  }
+
+  .next__label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-mute);
+    flex: none;
+  }
+
+  .next__title {
+    color: var(--fg);
+    transition: color 0.16s var(--ease);
+  }
+
+  .next__link:hover .next__title {
+    color: var(--accent);
+  }
+
+  .next__ico {
+    margin-left: auto;
+    color: var(--accent);
+    transition: translate 0.18s var(--ease);
+  }
+
+  .next__link:hover .next__ico {
+    translate: 5px 0;
+  }
+</style>

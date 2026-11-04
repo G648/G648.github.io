@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { localizedPath } from '../i18n/utils';
+---
+
+<BaseLayout title="404" description="Página não encontrada / Page not found" noindex>
+  <section class="section">
+    <div class="container nf">
+      <p class="eyebrow">404</p>
+      <h1 class="h1">Página não encontrada</h1>
+      <p class="lead">Esse caminho não existe. Talvez o projeto tenha mudado de nome.</p>
+      <p class="lead nf__en">Page not found. This path does not exist — the project may have been renamed.</p>
+
+      <div class="btn-row nf__cta">
+        <a class="btn btn--primary" href={localizedPath('pt')}>
+          Voltar ao início
+          <Icon name="arrowRight" size={16} />
+        </a>
+        <a class="btn btn--ghost" href={localizedPath('en')}>Back to home (EN)</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(40px, 8vw, 100px);
+  }
+
+  .nf .h1 {
+    margin-top: 18px;
+  }
+
+  .nf .lead {
+    margin-top: 16px;
+  }
+
+  .nf__en {
+    color: var(--fg-mute);
+    font-size: 0.98rem;
+  }
+
+  .nf__cta {
+    margin-top: 32px;
+  }
+</style>
