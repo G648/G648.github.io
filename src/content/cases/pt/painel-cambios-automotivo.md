@@ -18,7 +18,7 @@ dashboard:
   src: '/paineis/painel-cambios.png'
   alt: 'Painel em Power BI com quatro cartões de indicador, gráfico combinado de câmbios e peças por mês, e matriz de quantidades mensais'
   caption: 'O painel entregue. Códigos de peça, destinos e responsáveis não aparecem na visão publicada.'
-  ratio: '1291 / 723'
+  ratio: '1290 / 718'
 confidential: false
 featured: true
 order: 2

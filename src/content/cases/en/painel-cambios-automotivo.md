@@ -18,7 +18,7 @@ dashboard:
   src: '/paineis/painel-cambios.png'
   alt: 'Power BI dashboard with four metric cards, a combo chart of transmissions and parts per month, and a matrix of monthly quantities'
   caption: 'The delivered dashboard. Part numbers, destinations and owner names do not appear in the published view.'
-  ratio: '1291 / 723'
+  ratio: '1290 / 718'
 confidential: false
 featured: true
 order: 2
