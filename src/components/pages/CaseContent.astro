@@ -1,7 +1,9 @@
 ---
+import { existsSync } from 'node:fs';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
+import DeviceMockup from '../DeviceMockup.astro';
 import { AREAS } from '../../consts';
 import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
 import { caseSlug, type CaseEntry } from '../../lib/cases';
@@ -16,6 +18,14 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { Content } = await render(entry);
 const d = entry.data;
+
+/**
+ * Só mostra o monitor se a imagem existir mesmo em public/.
+ * Evita a moldura vazia caso o arquivo ainda não tenha sido colocado.
+ */
+const hasShot =
+  !!d.dashboard &&
+  (d.dashboard.src.startsWith('http') || existsSync(`public${d.dashboard.src}`));
 
 const meta = [
   { label: t('case.role'), value: d.role },
@@ -103,6 +113,22 @@ const meta = [
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+      )
+    }
+
+    {/* PAINEL */}
+    {
+      hasShot && d.dashboard && (
+        <section class="shot">
+          <div class="container">
+            <DeviceMockup
+              src={d.dashboard.src}
+              alt={d.dashboard.alt}
+              caption={d.dashboard.caption}
+              ratio={d.dashboard.ratio}
+            />
           </div>
         </section>
       )
@@ -260,6 +286,11 @@ const meta = [
     color: var(--fg-dim);
     line-height: 1.45;
     max-width: 30ch;
+  }
+
+  /* ---------- print do painel ---------- */
+  .shot {
+    padding-block: clamp(40px, 5.5vw, 72px) 0;
   }
 
   /* ---------- corpo ---------- */

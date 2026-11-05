@@ -1,20 +1,25 @@
 ---
 title: 'Transmission shipping dashboard at Mercedes-Benz'
 summary: 'A manual outbound-log spreadsheet became a dimensional Power BI model, with a parts-per-transmission ratio that exposes consumption shifts invisible in the monthly total.'
-headline: 'The parts-per-transmission ratio shows what the monthly total hides'
+headline: 'An average of 11 parts per transmission hides months of 2.2 and 29.2'
 areas: ['bi']
 stack: ['Power BI', 'DAX', 'Power Query', 'Excel', 'Dimensional modeling']
 role: 'Data modeling and dashboard build'
 period: '2026'
 context: 'Mercedes-Benz · transmission line'
 impact:
-  - value: '3'
-    label: 'tables in the model, replacing a single spreadsheet'
-  - value: '4'
-    label: 'management metrics on one screen'
-  - value: '192'
-    label: 'outbound records consolidated'
-confidential: true
+  - value: '113'
+    label: 'transmissions shipped in the period'
+  - value: '1,242'
+    label: 'parts paid in the same period'
+  - value: '13x'
+    label: 'between the lowest and highest monthly parts-per-transmission ratio'
+dashboard:
+  src: '/paineis/painel-cambios.png'
+  alt: 'Power BI dashboard with four metric cards, a combo chart of transmissions and parts per month, and a matrix of monthly quantities'
+  caption: 'The delivered dashboard. Part numbers, destinations and owner names do not appear in the published view.'
+  ratio: '1291 / 723'
+confidential: false
 featured: true
 order: 2
 draft: false
@@ -80,19 +85,6 @@ The `Medidas` table holds no data — it is just where the DAX lives. With four
 measures it looks like overkill. At the thirtieth, it is the difference between
 finding and searching.
 
-### The ratio that shows what the total hides
-
-Four measures carry the dashboard: **transmissions shipped**, **parts paid**,
-**best month** and **parts per transmission**.
-
-The first three are counts. The last one is the only genuinely analytical one.
-
-Total parts goes up when production goes up — on its own it says nothing. Parts
-**per transmission** normalizes by volume: if the ratio rises while production
-does not, something changed in consumption, and now there is a question worth
-asking. That is the difference between a number that informs and a number that
-triggers an investigation.
-
 ## What I built
 
 One page, six visuals, no scrolling:
@@ -105,26 +97,57 @@ One page, six visuals, no scrolling:
   time axis.
 
 Pairing columns with a line is not an aesthetic choice: the two quantities are
-of different magnitude, and plotting both as bars would make the smaller one
-vanish at the larger one's scale. A secondary axis solves it, as long as it is
-clear the scales differ.
+of different magnitude — transmissions live in the tens, parts in the hundreds.
+As side-by-side bars, the smaller series would vanish at the larger one's scale.
+A secondary axis solves it, as long as it is clear the scales differ.
 
 The ordering is deliberate too. The card answers *how was the month*. The chart
 answers *is it getting better or worse*. The matrix answers *give me the
 number*. Three different questions, three formats — rather than one chart trying
 to answer all three and answering none.
 
-## Why there are no outcome numbers here
+## Result
 
-This case describes architecture and method, not the operation's production
-volumes. Time saved, transmission counts and parts consumption are the client's
-internal information, and a portfolio is not the place to expose it.
+Over the measured period: **113 transmissions shipped** and **1,242 parts
+paid**, at an average of **10.99 parts per transmission**.
 
-That is a choice, not a limitation: what gets evaluated in BI work is the
-modeling, the decision about which metric should exist and the reasoning behind
-each visual — and all of that is above. Anyone hiring data work needs to trust
-that the consultant knows the difference between demonstrating competence and
-leaking a client.
+The average is the least interesting of the three. What the ratio shows month by
+month is something else:
+
+| Month | Transmissions | Parts | Parts per transmission |
+| --- | --- | --- | --- |
+| May | 16 | 111 | 6.9 |
+| **June** | 13 | 29 | **2.2** |
+| July | 20 | 400 | 20.0 |
+| **August** | 9 | 263 | **29.2** |
+
+June and August sit **thirteen times apart** on the same metric. June had a high
+volume of transmissions and almost no parts consumption; August had the lowest
+transmission volume of the period and the second-highest parts consumption.
+
+Looking only at the monthly parts total, none of this reads as an anomaly — 29
+and 263 are just different numbers in a series that rises and falls. The ratio
+is what turns them into a question: *what happened between June and August for
+consumption per transmission to swing by that order of magnitude?*
+
+I do not answer that here, because the answer is operational and belongs to
+whoever knows the line. The point of the dashboard is that the question now
+exists, surfaces on its own, and has a fixed place to be looked at every month.
+
+It is also why July shows up as the best month: 20 transmissions **and** 400
+parts in the same period. The "best month" card is only honest because there is
+a normalized metric sitting next to it — otherwise "best" would just mean
+"biggest", which is not the same thing.
+
+## About the data shown
+
+The published view carries monthly aggregates. Part numbers, production numbers,
+destinations and owner names exist in the model but do not appear here — they
+add nothing to an assessment of the work and are internal information.
+
+Anyone hiring data work needs to trust that the consultant knows the difference
+between demonstrating competence and exposing a client. That line is part of the
+service.
 
 ## What I would do differently
 
@@ -136,3 +159,6 @@ leaking a client.
   "records with an empty field this period" would have revealed whether the base
   is improving or degrading. A dashboard that does not measure its own source
   trusts it blindly — and blind trust in manual data is only a matter of time.
+- **The June-to-August swing deserved an alert, not a chart.** Today it is
+  visible to whoever looks. It should reach whoever needs to act on its own: a
+  simple deviation rule on the ratio would have fired in both months.

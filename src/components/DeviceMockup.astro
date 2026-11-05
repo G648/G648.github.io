@@ -1,0 +1,147 @@
+---
+/**
+ * Coloca uma imagem dentro de um monitor desenhado em CSS.
+ * Sem imagem de moldura: é tudo borda, gradiente e sombra, então não
+ * pesa no carregamento e acompanha o tema claro/escuro.
+ */
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  /** Proporção da tela. O padrão 16/9 serve para print de painel. */
+  ratio?: string;
+  /** Abre a imagem em tamanho real ao clicar. */
+  zoom?: boolean;
+}
+
+const { src, alt, caption, ratio = '16 / 9', zoom = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const href = src.startsWith('http') ? src : `${base}${src.startsWith('/') ? '' : '/'}${src}`;
+---
+
+<figure class="mock">
+  <div class="mock__monitor">
+    <div class="mock__bezel">
+      <div class="mock__screen" style={`aspect-ratio: ${ratio}`}>
+        {
+          zoom ? (
+            <a href={href} target="_blank" rel="noopener" aria-label={`${alt} — abrir em tamanho real`}>
+              <img src={href} alt={alt} loading="lazy" decoding="async" />
+            </a>
+          ) : (
+            <img src={href} alt={alt} loading="lazy" decoding="async" />
+          )
+        }
+        <span class="mock__glare" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="mock__neck" aria-hidden="true"></div>
+    <div class="mock__base" aria-hidden="true"></div>
+  </div>
+
+  {caption && <figcaption class="mock__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .mock {
+    margin: 0;
+  }
+
+  .mock__monitor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* moldura */
+  .mock__bezel {
+    width: 100%;
+    padding: clamp(8px, 1.1vw, 14px);
+    padding-bottom: clamp(18px, 2.2vw, 28px);
+    border-radius: clamp(10px, 1.4vw, 16px);
+    background: linear-gradient(170deg, #2b3240, #141922 55%, #0d1117);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.07) inset,
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 26px 50px -24px rgba(0, 0, 0, 0.75);
+    position: relative;
+  }
+
+  /* bolinha da câmera */
+  .mock__bezel::after {
+    content: '';
+    position: absolute;
+    bottom: clamp(7px, 0.9vw, 11px);
+    left: 50%;
+    translate: -50% 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #3b4454;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .mock__screen {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: clamp(4px, 0.6vw, 7px);
+    background: #0b0e14;
+  }
+
+  /* `contain` e não `cover`: num print de painel, cortar a borda significa
+     esconder um número. Se a proporção não bater exatamente, prefiro uma
+     faixa fina de fundo a perder conteúdo. */
+  .mock__screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+
+  .mock__screen a {
+    display: block;
+    height: 100%;
+  }
+
+  .mock__screen a:hover img {
+    opacity: 0.94;
+  }
+
+  /* reflexo diagonal discreto */
+  .mock__glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(103deg, rgba(255, 255, 255, 0.09) 0%, transparent 32%);
+  }
+
+  /* pé */
+  .mock__neck {
+    width: clamp(58px, 9vw, 92px);
+    height: clamp(14px, 2vw, 22px);
+    background: linear-gradient(180deg, #232a36, #171d27);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  }
+
+  .mock__base {
+    width: clamp(118px, 19vw, 192px);
+    height: clamp(7px, 1vw, 10px);
+    border-radius: 0 0 7px 7px;
+    background: linear-gradient(180deg, #2b3240, #11161e);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+      0 12px 22px -12px rgba(0, 0, 0, 0.8);
+  }
+
+  .mock__caption {
+    margin-top: 18px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--fg-mute);
+    text-align: center;
+    max-width: 62ch;
+    margin-inline: auto;
+  }
+</style>

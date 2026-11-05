@@ -31,6 +31,20 @@ const cases = defineCollection({
       .default([]),
     repo: z.string().url().optional(),
     demo: z.string().url().optional(),
+    /**
+     * Print do painel/produto, exibido dentro de um monitor desenhado em CSS.
+     * `src` é um caminho dentro de public/ — ex.: '/paineis/cambios.png'.
+     * Confira o que aparece na imagem antes de usar: print de ferramenta
+     * interna costuma carregar código, nome e identificador sem você notar.
+     */
+    dashboard: z
+      .object({
+        src: z.string(),
+        alt: z.string(),
+        caption: z.string().optional(),
+        ratio: z.string().optional(),
+      })
+      .optional(),
     /** true mostra o aviso de confidencialidade. */
     confidential: z.boolean().default(false),
     featured: z.boolean().default(false),

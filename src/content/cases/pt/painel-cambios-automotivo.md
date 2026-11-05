@@ -1,20 +1,25 @@
 ---
 title: 'Painel de expedição de câmbios na Mercedes-Benz'
 summary: 'Uma planilha manual de registro de saída virou modelo dimensional em Power BI, com uma razão de peças por câmbio que expõe variação de consumo invisível no total mensal.'
-headline: 'A razão peças por câmbio mostra o que o total mensal esconde'
+headline: 'A média de 11 peças por câmbio esconde meses de 2,2 e de 29,2'
 areas: ['bi']
 stack: ['Power BI', 'DAX', 'Power Query', 'Excel', 'Modelagem dimensional']
 role: 'Modelagem de dados e construção do painel'
 period: '2026'
 context: 'Mercedes-Benz · linha de câmbios'
 impact:
-  - value: '3'
-    label: 'tabelas no modelo, no lugar de uma planilha única'
-  - value: '4'
-    label: 'indicadores de gestão em tela única'
-  - value: '192'
-    label: 'registros de saída consolidados'
-confidential: true
+  - value: '113'
+    label: 'câmbios enviados no período'
+  - value: '1.242'
+    label: 'peças pagas no mesmo período'
+  - value: '13x'
+    label: 'entre o mês de menor e o de maior razão peças/câmbio'
+dashboard:
+  src: '/paineis/painel-cambios.png'
+  alt: 'Painel em Power BI com quatro cartões de indicador, gráfico combinado de câmbios e peças por mês, e matriz de quantidades mensais'
+  caption: 'O painel entregue. Códigos de peça, destinos e responsáveis não aparecem na visão publicada.'
+  ratio: '1291 / 723'
+confidential: false
 featured: true
 order: 2
 draft: false
@@ -81,18 +86,6 @@ A tabela `Medidas` não guarda dado — é só o lugar onde o DAX mora. Num mode
 quatro medidas parece exagero. Na trigésima, é a diferença entre achar e
 procurar.
 
-### A razão que mostra o que o total esconde
-
-Quatro medidas sustentam o painel: **câmbios enviados**, **peças pagas**,
-**melhor mês** e **peças por câmbio**.
-
-As três primeiras são contagem. A última é a única analítica de verdade.
-
-Total de peças sobe quando a produção sobe — isoladamente não diz nada. Peças
-**por câmbio** normaliza pelo volume: se a razão sobe sem a produção subir,
-alguma coisa mudou no consumo, e aí existe pergunta a fazer. É a diferença entre
-um número que informa e um número que provoca investigação.
-
 ## O que eu construí
 
 Uma página, seis visuais, sem rolagem:
@@ -105,24 +98,56 @@ Uma página, seis visuais, sem rolagem:
   eixo de tempo.
 
 A escolha de coluna com linha não é estética: as duas grandezas são de ordem
-diferente, e colocar ambas como barras faria a menor desaparecer na escala da
-maior. Eixo secundário resolve, desde que fique claro que são escalas distintas.
+diferente — câmbios vivem na casa das dezenas, peças na das centenas. Como
+barras lado a lado, a série menor desapareceria na escala da maior. Eixo
+secundário resolve, desde que fique claro que são escalas distintas.
 
 A ordem dos elementos também é deliberada. O cartão responde *como foi o mês*. O
 gráfico responde *está melhorando ou piorando*. A matriz responde *me dá o
 número*. Três perguntas diferentes, três formatos — em vez de um gráfico tentando
 responder as três e não respondendo nenhuma.
 
-## Por que não há números de resultado aqui
+## Resultado
 
-Este caso descreve arquitetura e método, não os volumes de produção da operação.
-Ganho de tempo, quantidade de câmbios e consumo de peças são informação interna
-do cliente, e portfólio não é lugar de expor isso.
+No período medido: **113 câmbios enviados** e **1.242 peças pagas**, a uma média
+de **10,99 peças por câmbio**.
 
-É uma escolha, não uma limitação: o que se avalia num trabalho de BI é a
-modelagem, a decisão de qual métrica existe e o porquê de cada visual — e isso
-está tudo acima. Quem contrata análise de dados precisa confiar que o consultor
-sabe a diferença entre mostrar competência e vazar o cliente.
+A média é o número menos interessante dos três. O que a razão mostra, mês a mês,
+é outra coisa:
+
+| Mês | Câmbios | Peças | Peças por câmbio |
+| --- | --- | --- | --- |
+| Maio | 16 | 111 | 6,9 |
+| **Junho** | 13 | 29 | **2,2** |
+| Julho | 20 | 400 | 20,0 |
+| **Agosto** | 9 | 263 | **29,2** |
+
+Junho e agosto estão a **treze vezes de distância** um do outro na mesma métrica.
+Junho teve volume alto de câmbios e consumo de peças quase nulo; agosto teve o
+menor volume de câmbios do período e o segundo maior consumo de peças.
+
+Olhando só o total mensal de peças, nada disso aparece como anomalia — 29 e 263
+são apenas números diferentes numa série que sobe e desce. É a razão que os
+transforma em pergunta: *o que aconteceu entre junho e agosto para o consumo por
+câmbio variar nessa ordem de grandeza?*
+
+Não respondo isso aqui, porque a resposta é operacional e depende de quem conhece
+a linha. O ponto do painel é que a pergunta agora existe, aparece sozinha e tem
+um lugar fixo onde ser olhada todo mês.
+
+É também por isso que julho aparece como melhor mês: 20 câmbios **e** 400 peças
+no mesmo período. O cartão de "melhor mês" só é honesto porque existe uma
+métrica normalizada ao lado dele — senão "melhor" viraria sinônimo de "maior",
+que não é a mesma coisa.
+
+## Sobre os dados mostrados
+
+A visão publicada traz volumes agregados por mês. Os códigos de peça, números de
+produção, destinos e nomes dos responsáveis existem no modelo, mas não aparecem
+aqui — não acrescentam nada à avaliação do trabalho e são informação interna.
+
+Quem contrata análise de dados precisa confiar que o consultor sabe a diferença
+entre mostrar competência e expor o cliente. Essa linha é parte do serviço.
 
 ## O que eu faria diferente
 
@@ -134,3 +159,6 @@ sabe a diferença entre mostrar competência e vazar o cliente.
   com campo vazio no período" teria mostrado se a base está melhorando ou
   piorando. Painel que não mede a própria origem confia cegamente nela — e
   confiança cega em dado manual é só uma questão de tempo.
+- **A variação de junho a agosto merecia um alerta, não um gráfico.** Hoje ela
+  está visível para quem olha. Deveria chegar sozinha a quem precisa agir: uma
+  regra simples de desvio sobre a razão já dispararia aviso nos dois meses.
