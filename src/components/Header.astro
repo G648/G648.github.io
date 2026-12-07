@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 import LangPicker from './LangPicker.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE, CONTACT } from '../consts';
+import { photoUrl } from '../lib/photo';
 import { getLangFromUrl, useTranslations, localizedPath, route } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
@@ -28,7 +29,13 @@ const initials = SITE.name
 <header class="hdr">
   <div class="hdr__inner container">
     <a class="brand" href={localizedPath(lang)}>
-      <span class="brand__mark">{initials}</span>
+      {
+        photoUrl ? (
+          <img class="brand__photo" src={photoUrl} alt="" width="34" height="34" decoding="async" />
+        ) : (
+          <span class="brand__mark">{initials}</span>
+        )
+      }
       <span class="brand__text">
         <strong>{SITE.name}</strong>
         <span class="brand__role">{SITE.location[lang]}</span>
@@ -92,6 +99,16 @@ const initials = SITE.name
     gap: 11px;
     margin-right: auto;
     min-width: 0;
+  }
+
+  .brand__photo {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    background: var(--bg-elev-2);
   }
 
   .brand__mark {

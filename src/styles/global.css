@@ -204,6 +204,12 @@ ol {
   border-top: 1px solid var(--line);
 }
 
+/* Seção com linha divisória precisa de respiro acima do título, mesmo logo
+   depois de outra seção (a regra acima zera o padding-top nesse caso). */
+.section.section--line {
+  padding-top: clamp(48px, 6vw, 88px);
+}
+
 .skip-link {
   position: absolute;
   left: 50%;

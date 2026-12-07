@@ -18,17 +18,13 @@ export const ui = {
     'nav.contact': 'Falar comigo',
     'nav.menu': 'Menu',
 
-    'hero.eyebrow': 'Dados de ponta a ponta',
-    'hero.title.a': 'Transformo dado bruto em',
-    'hero.title.b': 'decisão defensável',
-    'hero.lead':
-      'Do pipeline que ninguém vê ao número que o diretor usa na reunião. Trabalho a cadeia inteira: ingestão, modelagem, análise e automação com IA.',
     'hero.cta.primary': 'Ver os projetos',
-    'hero.cta.secondary': 'Contratar consultoria',
+    'hero.cv': 'Baixar currículo',
 
-    'pillars.title': 'Quatro frentes, uma cadeia só',
-    'pillars.lead':
-      'A maioria dos problemas de dados não mora em uma dessas caixas — mora na emenda entre elas. É aí que eu atuo.',
+    'teaching.title': 'Ensino',
+    'teaching.lead':
+      'Sou instrutor no SENAI desde 2022. Escrevo do zero as trilhas de IA aplicada que ensino, alinhadas a normas ABNT e IEC.',
+    'certs.title': 'Certificações',
 
     'cases.title': 'Carteira de projetos',
     'cases.lead': 'Cada caso abre com o problema de negócio e fecha com o número que mudou.',
@@ -99,17 +95,13 @@ export const ui = {
     'nav.contact': 'Get in touch',
     'nav.menu': 'Menu',
 
-    'hero.eyebrow': 'End-to-end data',
-    'hero.title.a': 'I turn raw data into',
-    'hero.title.b': 'defensible decisions',
-    'hero.lead':
-      'From the pipeline nobody sees to the number the director quotes in the meeting. I work the whole chain: ingestion, modeling, analysis and AI automation.',
     'hero.cta.primary': 'See the projects',
-    'hero.cta.secondary': 'Hire consulting',
+    'hero.cv': 'Download résumé',
 
-    'pillars.title': 'Four fronts, one chain',
-    'pillars.lead':
-      'Most data problems do not live inside one of these boxes — they live in the seams between them. That is where I work.',
+    'teaching.title': 'Teaching',
+    'teaching.lead':
+      'I have been an instructor at SENAI since 2022. I write the applied-AI tracks I teach from scratch, aligned with ABNT and IEC standards.',
+    'certs.title': 'Certifications',
 
     'cases.title': 'Project portfolio',
     'cases.lead': 'Every case opens with the business problem and closes with the number that moved.',

@@ -1,31 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import { existsSync } from 'node:fs';
+import { photoUrl as photo, cvUrl } from '../../lib/photo';
 import { SITE, CONTACT, EXPERIENCE, EDUCATION, CERTIFICATIONS, LANGUAGES, STACK } from '../../consts';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-
-/**
- * O botão de currículo só aparece se o arquivo existir de verdade.
- * Coloque o PDF em public/cv.pdf e ele surge sozinho no próximo build —
- * assim o site nunca oferece um download que dá 404.
- */
-const hasCv = existsSync('public/cv.pdf');
-
-/**
- * A foto também só aparece se existir: public/fotoProfissional.jpg ou public/foto.jpg
- * (ou .jpeg, .png, .webp). Ela é recortada em quadrado, a partir do topo;
- * use pelo menos 400 × 400 px.
- */
-const photoFile = ['fotoProfissional.jpg', 'foto.jpg', 'foto.jpeg', 'foto.png', 'foto.webp'].find((f) =>
-  existsSync(`public/${f}`)
-);
-const photo = photoFile
-  ? `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/${photoFile}`
-  : undefined;
 
 /**
  * Escrito a partir do seu currículo. Ajuste o que não soar como você —
@@ -52,7 +33,6 @@ const bio = {
     <div class="container">
       <div class="about">
         <div class="about__main">
-          <span class="eyebrow">{t('about.title')}</span>
           <h1 class="h1 about__name">{SITE.name}</h1>
           <p class="lead about__role">{SITE.role[lang]}</p>
 
@@ -84,12 +64,8 @@ const bio = {
               GitHub
             </a>
             {
-              hasCv && (
-                <a
-                  class="btn btn--ghost"
-                  href={`${import.meta.env.BASE_URL.replace(/\/+$/, '')}/cv.pdf`}
-                  download
-                >
+              cvUrl && (
+                <a class="btn btn--ghost" href={cvUrl} download>
                   {t('about.cv')}
                 </a>
               )
@@ -135,7 +111,6 @@ const bio = {
   <section class="section section--line">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Experiência' : 'Experience'}</span>
         <h2 class="h2">{t('about.experience')}</h2>
       </div>
 
@@ -163,7 +138,6 @@ const bio = {
       <section class="section section--line">
         <div class="container">
           <div class="section-head">
-            <span class="eyebrow">{lang === 'pt' ? 'Base técnica' : 'Foundation'}</span>
             <h2 class="h2">{t('about.education')}</h2>
           </div>
 
@@ -181,14 +155,19 @@ const bio = {
 
           {CERTIFICATIONS.length > 0 && (
             <div class="certs">
-              <h3 class="certs__title mono">
-                {lang === 'pt' ? 'Certificações' : 'Certifications'}
-              </h3>
+              <h3 class="certs__title">{t('certs.title')}</h3>
               <ul class="certs__list">
                 {CERTIFICATIONS.map((c) => (
                   <li>
                     <Icon name="check" size={15} />
-                    <span>{c}</span>
+                    <span>
+                      {c.url ? (
+                        <a class="certs__link" href={c.url} target="_blank" rel="noopener">{c.name}</a>
+                      ) : (
+                        c.name
+                      )}
+                      <span class="certs__issuer"> · {c.issuer}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -203,7 +182,6 @@ const bio = {
   <section class="section section--line">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Ferramental' : 'Toolbox'}</span>
         <h2 class="h2">{t('stack.title')}</h2>
       </div>
 
@@ -231,10 +209,6 @@ const bio = {
     grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
     gap: clamp(28px, 5vw, 64px);
     align-items: start;
-  }
-
-  .about__name {
-    margin-top: 16px;
   }
 
   .about__role {
@@ -335,11 +309,23 @@ const bio = {
   }
 
   .certs__title {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 1.05rem;
+    color: var(--fg);
+    font-weight: 620;
+  }
+
+  .certs__issuer {
     color: var(--fg-mute);
-    font-weight: 500;
+  }
+
+  .certs__link {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .certs__link:hover {
+    color: var(--accent);
   }
 
   .certs__list {

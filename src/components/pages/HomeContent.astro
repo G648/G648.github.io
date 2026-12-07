@@ -2,58 +2,80 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import ProjectPlate from '../ProjectPlate.astro';
-import { SITE, visibleStats, STACK, PILLARS, AREAS } from '../../consts';
+import { SITE, CONTACT, visibleStats, STACK, TEACHING, CERTIFICATIONS } from '../../consts';
 import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
 import { getFeaturedCases } from '../../lib/cases';
+import { photoUrl, cvUrl } from '../../lib/photo';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const featured = await getFeaturedCases(lang, 3);
 const stats = visibleStats();
 
-const pipeline =
-  lang === 'pt'
-    ? ['ingestão', 'modelagem', 'análise', 'decisão']
-    : ['ingest', 'model', 'analyze', 'decide'];
+/** Certificações agrupadas por emissor, na ordem em que aparecem em consts. */
+const issuers = [...new Set(CERTIFICATIONS.map((c) => c.issuer))].map((issuer) => ({
+  issuer,
+  items: CERTIFICATIONS.filter((c) => c.issuer === issuer),
+}));
 ---
 
-<BaseLayout title={SITE.role[lang]} description={t('hero.lead')}>
-  {/* HERO */}
+<BaseLayout title={SITE.role[lang]} description={SITE.tagline[lang]}>
+  {/* PRIMEIRA TELA */}
   <section class="hero">
     <div class="grid-backdrop"></div>
     <div class="container hero__inner">
-      <p class="badge">
-        <span class="badge__dot" aria-hidden="true"></span>
-        {SITE.availability[lang]}
-      </p>
+      <div class="hero__text">
+        <p class="badge">
+          <span class="badge__dot" aria-hidden="true"></span>
+          {SITE.availability[lang]}
+        </p>
 
-      <h1 class="h-display hero__title">
-        {t('hero.title.a')}<br />
-        <span class="hero__accent">{t('hero.title.b')}</span>
-      </h1>
+        <h1 class="h-display hero__name">{SITE.name}</h1>
+        <p class="hero__role">{SITE.headline[lang]}</p>
+        <p class="lead hero__lead">{SITE.tagline[lang]}</p>
+        <p class="hero__now">{SITE.now[lang]}</p>
 
-      <p class="lead hero__lead">{t('hero.lead')}</p>
-
-      <div class="btn-row hero__cta">
-        <a class="btn btn--primary" href={localizedPath(lang, route(lang, 'projects'))}>
-          {t('hero.cta.primary')}
-          <Icon name="arrowRight" size={16} />
-        </a>
-        <a class="btn btn--ghost" href={localizedPath(lang, route(lang, 'services'))}>
-          {t('hero.cta.secondary')}
-        </a>
+        <div class="btn-row hero__cta">
+          <a class="btn btn--primary" href={localizedPath(lang, route(lang, 'projects'))}>
+            {t('hero.cta.primary')}
+            <Icon name="arrowRight" size={16} />
+          </a>
+          {
+            cvUrl && (
+              <a class="btn btn--ghost" href={cvUrl} download>
+                {t('hero.cv')}
+              </a>
+            )
+          }
+          <a
+            class="btn btn--ghost"
+            href={`https://www.linkedin.com/in/${CONTACT.linkedin}`}
+            target="_blank"
+            rel="noopener"
+          >
+            <Icon name="linkedin" size={16} />
+            LinkedIn
+          </a>
+          <a class="btn btn--ghost" href={`https://github.com/${CONTACT.github}`} target="_blank" rel="noopener">
+            <Icon name="github" size={16} />
+            GitHub
+          </a>
+        </div>
       </div>
 
-      <ol class="pipeline" aria-label={lang === 'pt' ? 'Cadeia de trabalho' : 'Work chain'}>
-        {
-          pipeline.map((step, i) => (
-            <li class="pipeline__step">
-              <span class="pipeline__num mono">{String(i + 1).padStart(2, '0')}</span>
-              <span class="pipeline__label mono">{step}</span>
-            </li>
-          ))
-        }
-      </ol>
+      {
+        photoUrl && (
+          <img
+            class="hero__photo"
+            src={photoUrl}
+            alt={lang === 'pt' ? `Foto de ${SITE.name}` : `Photo of ${SITE.name}`}
+            width="400"
+            height="400"
+            fetchpriority="high"
+            decoding="async"
+          />
+        )
+      }
     </div>
   </section>
 
@@ -73,36 +95,10 @@ const pipeline =
     )
   }
 
-  {/* PILARES */}
-  <section class="section" id="pillars">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Atuação' : 'Practice'}</span>
-        <h2 class="h2">{t('pillars.title')}</h2>
-        <p class="lead">{t('pillars.lead')}</p>
-      </div>
-
-      <div class="grid grid--2">
-        {
-          PILLARS.map((p) => (
-            <article class="pillar card">
-              <span class="pillar__icon">
-                <Icon name={p.icon} size={19} />
-              </span>
-              <h3 class="h3">{AREAS[p.area][lang]}</h3>
-              <p class="pillar__body">{p.body[lang]}</p>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
   {/* PROJETOS EM DESTAQUE */}
   <section class="section" id="cases">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Carteira' : 'Portfolio'}</span>
         <div class="section-head__row">
           <h2 class="h2">{t('cases.title')}</h2>
           <a class="link-arrow" href={localizedPath(lang, route(lang, 'projects'))}>
@@ -127,11 +123,66 @@ const pipeline =
     </div>
   </section>
 
+  {/* ENSINO */}
+  <section class="section section--line" id="teaching">
+    <div class="container split">
+      <div class="split__head">
+        <h2 class="h2">{t('teaching.title')}</h2>
+        <p class="lead">{t('teaching.lead')}</p>
+      </div>
+
+      <ul class="rows">
+        {
+          TEACHING.map((item) => (
+            <li class="row">
+              <span class="row__label">{item.kind[lang]}</span>
+              <span class="row__title">{item.title[lang]}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {/* CERTIFICAÇÕES */}
+  {
+    CERTIFICATIONS.length > 0 && (
+      <section class="section section--line" id="certifications">
+        <div class="container split">
+          <div class="split__head">
+            <h2 class="h2">{t('certs.title')}</h2>
+          </div>
+
+          <ul class="rows">
+            {issuers.map((g) => (
+              <li class="row">
+                <span class="row__label">{g.issuer}</span>
+                <ul class="row__list">
+                  {g.items.map((c) => (
+                    <li>
+                      {c.url ? (
+                        <a class="row__link" href={c.url} target="_blank" rel="noopener">
+                          {c.name}
+                          <Icon name="arrowUpRight" size={14} />
+                        </a>
+                      ) : (
+                        c.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
   {/* STACK */}
   <section class="section section--line">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Ferramental' : 'Toolbox'}</span>
         <h2 class="h2">{t('stack.title')}</h2>
         <p class="lead">{t('stack.lead')}</p>
       </div>
@@ -140,7 +191,7 @@ const pipeline =
         {
           STACK.map((g) => (
             <div class="stack-group">
-              <h3 class="stack-group__title mono">{g.group[lang]}</h3>
+              <h3 class="stack-group__title">{g.group[lang]}</h3>
               <ul class="stack-group__list">
                 {g.items.map((i) => (
                   <li>{i}</li>
@@ -171,15 +222,19 @@ const pipeline =
 </BaseLayout>
 
 <style>
-  /* ---------- hero ---------- */
+  /* ---------- primeira tela ---------- */
   .hero {
     position: relative;
     overflow: hidden;
-    padding-block: clamp(56px, 9vw, 112px) clamp(44px, 6vw, 80px);
+    padding-block: clamp(48px, 8vw, 104px) clamp(44px, 6vw, 80px);
   }
 
   .hero__inner {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: center;
   }
 
   .badge {
@@ -199,66 +254,51 @@ const pipeline =
     height: 7px;
     border-radius: 50%;
     background: var(--signal);
-    box-shadow: 0 0 0 3px var(--signal-soft);
   }
 
-  .hero__title {
+  .hero__name {
     margin-top: 26px;
-    max-width: 19ch;
   }
 
-  .hero__accent {
+  .hero__role {
+    margin-top: 12px;
+    font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-weight: 620;
     color: var(--accent);
+    text-wrap: balance;
   }
 
   .hero__lead {
-    margin-top: 22px;
-    font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+    margin-top: 20px;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  }
+
+  .hero__now {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    max-width: 62ch;
+    color: var(--fg-mute);
+    font-size: 0.92rem;
+    line-height: 1.55;
   }
 
   .hero__cta {
-    margin-top: 32px;
+    margin-top: 28px;
   }
 
-  /* ---------- pipeline ---------- */
-  .pipeline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 0;
-    margin-top: clamp(44px, 6vw, 68px);
-    border-top: 1px solid var(--line);
-    padding-top: 18px;
-  }
-
-  .pipeline__step {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding-right: 26px;
-    position: relative;
-  }
-
-  .pipeline__step:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    right: 9px;
-    top: 0.55em;
-    width: 8px;
-    height: 8px;
-    border-top: 1px solid var(--line-strong);
-    border-right: 1px solid var(--line-strong);
-    rotate: 45deg;
-  }
-
-  .pipeline__num {
-    color: var(--accent);
-    font-size: 0.68rem;
-  }
-
-  .pipeline__label {
-    color: var(--fg-dim);
-    font-size: 0.82rem;
-    letter-spacing: 0.02em;
+  .hero__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--bg-elev-2);
+    box-shadow: var(--shadow);
   }
 
   /* ---------- faixa de números ---------- */
@@ -282,49 +322,87 @@ const pipeline =
     padding-left: 0;
   }
 
-  /* ---------- pilares ---------- */
-  .pillar {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .pillar:hover {
-    border-color: var(--line-strong);
-  }
-
-  .pillar__icon {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    margin-bottom: 4px;
-  }
-
-  .pillar__body {
-    color: var(--fg-dim);
-    font-size: 0.95rem;
-    line-height: 1.62;
-  }
-
   /* ---------- projetos ---------- */
   .plates {
     display: grid;
     gap: clamp(44px, 6vw, 80px);
   }
 
+  /* ---------- ensino e certificações ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .split__head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .rows {
+    border-top: 1.5px solid var(--fg);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 6px 28px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row__label {
+    color: var(--fg-mute);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    padding-top: 2px;
+  }
+
+  .row__title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .row__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .row__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .row__link:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+
+  .row__link :global(svg) {
+    align-self: center;
+    flex: none;
+  }
+
   /* ---------- stack ---------- */
   .stack-group__title {
-    color: var(--fg-mute);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    color: var(--fg);
+    font-size: 0.92rem;
+    font-weight: 600;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
-    font-weight: 500;
   }
 
   .stack-group__list {
@@ -360,17 +438,44 @@ const pipeline =
     gap: 12px;
   }
 
+  @media (max-width: 860px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__photo {
+      order: -1;
+      width: 132px;
+      border-radius: 50%;
+      box-shadow: none;
+    }
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 640px) {
+    .stats-band__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      padding: 16px 0;
       border-left: 0;
       border-top: 1px solid var(--line);
-      padding-inline: 0;
     }
     .stat:first-child {
       border-top: 0;
     }
-    .hero__title {
-      max-width: none;
+    .stat__value {
+      min-width: 3.2rem;
+    }
+    .stat__label {
+      margin-top: 0;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

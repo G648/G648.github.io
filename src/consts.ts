@@ -18,6 +18,21 @@ export const SITE = {
     pt: 'São Caetano do Sul, SP · Remoto',
     en: 'São Caetano do Sul, Brazil · Remote',
   },
+  /** Quem você é, numa linha. É o título da primeira tela. */
+  headline: {
+    pt: 'Cientista de dados e instrutor de IA',
+    en: 'Data scientist and AI instructor',
+  },
+  /** A frase de apoio logo abaixo do título. */
+  tagline: {
+    pt: 'Transformo dado bruto em decisão defensável — e formo os times que vão manter isso funcionando.',
+    en: 'I turn raw data into defensible decisions — and train the teams that will keep them running.',
+  },
+  /** Onde você está agora. Recrutador procura isso na primeira tela. */
+  now: {
+    pt: 'Hoje: instrutor de Ciência de Dados e IA no SENAI São Caetano do Sul · graduação em Big Data na São Judas',
+    en: 'Now: Data Science and AI instructor at SENAI São Caetano do Sul · Big Data degree at São Judas',
+  },
   /** TODO: você está aberto a quê, agora? */
   availability: {
     pt: 'Aberto a vagas e a projetos de consultoria',
@@ -293,15 +308,20 @@ export const EDUCATION = [
   },
 ] as const;
 
-/** Certificações. Viram uma linha de etiquetas na página Sobre. */
+/**
+ * Certificações. Aparecem na home e na página Sobre.
+ * `url`: link público de verificação (Credly, Microsoft Learn, AWS). Com
+ * link, o nome vira link — é o que deixa o recrutador conferir em um clique.
+ * Deixe '' enquanto não tiver.
+ */
 export const CERTIFICATIONS = [
-  'Microsoft Certified: Azure AI Fundamentals',
-  'Microsoft Certified: Security, Compliance and Identity Fundamentals',
-  'AWS Cloud Practitioner',
-  'AWS Academy Graduate — Cloud Foundations',
-  'Google Cloud Computing Foundations',
-  'Perform Foundational Data, ML and AI Tasks in Google Cloud',
-] as const;
+  { name: 'Azure AI Fundamentals', issuer: 'Microsoft', url: '' },
+  { name: 'Security, Compliance and Identity Fundamentals', issuer: 'Microsoft', url: '' },
+  { name: 'Cloud Practitioner', issuer: 'AWS', url: '' },
+  { name: 'AWS Academy Graduate — Cloud Foundations', issuer: 'AWS', url: '' },
+  { name: 'Cloud Computing Foundations', issuer: 'Google Cloud', url: '' },
+  { name: 'Perform Foundational Data, ML and AI Tasks in Google Cloud', issuer: 'Google Cloud', url: '' },
+] as const satisfies readonly { name: string; issuer: string; url: string }[];
 
 /** Idiomas, da página Sobre. */
 export const LANGUAGES = {
@@ -318,38 +338,38 @@ export const AREAS = {
 
 export type Area = keyof typeof AREAS;
 
-/** Descrições dos quatro pilares na home. */
-export const PILLARS = [
+/**
+ * Ensino: as trilhas que você escreveu e os projetos que coordenou.
+ * Vira a seção "Ensino" da home. Só fatos do currículo — nada de número
+ * que você não consiga mostrar.
+ */
+export const TEACHING = [
   {
-    area: 'bi' as Area,
-    icon: 'chart',
-    body: {
-      pt: 'Métrica definida com o negócio, não herdada de planilha. Painel que responde uma pergunta e sugere uma ação.',
-      en: 'Metrics defined with the business, not inherited from a spreadsheet. Dashboards that answer one question and suggest an action.',
+    kind: { pt: 'Trilha autoral · IA aplicada', en: 'Original track · Applied AI' },
+    title: {
+      pt: 'Previsão com séries temporais para energias renováveis',
+      en: 'Time-series forecasting for renewable energy',
     },
   },
   {
-    area: 'engineering' as Area,
-    icon: 'layers',
-    body: {
-      pt: 'Ingestão idempotente, modelagem em camadas, testes de qualidade e orquestração. Se quebrar de madrugada, o alerta chega antes do usuário.',
-      en: 'Idempotent ingestion, layered modeling, quality tests and orchestration. If it breaks at 3am, the alert arrives before the user does.',
+    kind: { pt: 'Trilha autoral · IA aplicada', en: 'Original track · Applied AI' },
+    title: {
+      pt: 'Visão computacional para inspeção de edificações',
+      en: 'Computer vision for building inspection',
     },
   },
   {
-    area: 'ds' as Area,
-    icon: 'curve',
-    body: {
-      pt: 'Modelo só entra em produção com baseline honesto e custo de erro mapeado. Acurácia sem decisão atrelada é enfeite.',
-      en: 'A model only ships with an honest baseline and the cost of being wrong mapped out. Accuracy with no decision attached is decoration.',
+    kind: { pt: 'Trilha autoral · IA aplicada', en: 'Original track · Applied AI' },
+    title: {
+      pt: 'Aprendizado por reforço em jogos digitais',
+      en: 'Reinforcement learning in digital games',
     },
   },
   {
-    area: 'ai' as Area,
-    icon: 'spark',
-    body: {
-      pt: 'LLMs e agentes onde eles ganham de uma regra simples — com avaliação, guardrails e custo por execução medido.',
-      en: 'LLMs and agents where they beat a simple rule — with evaluation, guardrails and measured cost per run.',
+    kind: { pt: 'Coordenação de projetos', en: 'Project coordination' },
+    title: {
+      pt: 'Projetos integradores entre front-end e back-end, publicados em nuvem',
+      en: 'Front-end and back-end capstone projects, deployed to the cloud',
     },
   },
 ] as const;

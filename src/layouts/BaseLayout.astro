@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, CONTACT } from '../consts';
+import { photoUrl } from '../lib/photo';
 import {
   getLangFromUrl,
   useTranslations,
@@ -46,6 +47,7 @@ const personLd = {
   description,
   url: new URL(localizedPath(lang), Astro.site ?? Astro.url.origin).href,
   email: `mailto:${CONTACT.email}`,
+  ...(photoUrl ? { image: new URL(photoUrl, Astro.site ?? Astro.url.origin).href } : {}),
   sameAs: [
     `https://github.com/${CONTACT.github}`,
     `https://www.linkedin.com/in/${CONTACT.linkedin}`,
