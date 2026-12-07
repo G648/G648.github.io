@@ -38,6 +38,8 @@ export const ui = {
     'cases.filter.all': 'Todos',
     'cases.count.one': 'projeto',
     'cases.count.many': 'projetos',
+    'cases.index': 'Projetos nesta página',
+    'cases.data': 'Dados',
 
     'case.role': 'Meu papel',
     'case.period': 'Período',
@@ -117,6 +119,8 @@ export const ui = {
     'cases.filter.all': 'All',
     'cases.count.one': 'project',
     'cases.count.many': 'projects',
+    'cases.index': 'Projects on this page',
+    'cases.data': 'Data',
 
     'case.role': 'My role',
     'case.period': 'Period',

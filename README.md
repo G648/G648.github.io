@@ -76,7 +76,15 @@ impact:                    # até 3 — viram os blocos grandes verdes
   - value: '-18%'
     label: 'churn voluntário na base tratada'
 repo: 'https://github.com/usuario/projeto'   # opcional
+stars: 12                  # opcional — estrelas no botão do GitHub
 demo: 'https://...'                          # opcional
+source: 'https://...'      # opcional — de onde vieram os dados (vira link)
+kind: 'model'              # opcional — desenho do card: dashboard | pipeline
+                           #   | model | map | series. Sem ele, sai da 1ª área.
+dashboard:                 # opcional — print no lugar do desenho
+  src: '/paineis/meu-painel.png'
+  alt: 'O que aparece no print'
+  ratio: '16 / 9'
 confidential: true         # mostra o aviso de dados alterados
 featured: true             # aparece na home
 order: 1                   # menor primeiro

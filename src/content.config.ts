@@ -29,7 +29,17 @@ const cases = defineCollection({
       .array(z.object({ value: z.string(), label: z.string() }))
       .max(3)
       .default([]),
+    /**
+     * Desenho do card quando não há print em `dashboard`.
+     * Sem valor, sai da primeira área: bi = dashboard, engineering e ai =
+     * pipeline, ds = model.
+     */
+    kind: z.enum(['dashboard', 'pipeline', 'model', 'map', 'series']).optional(),
+    /** Link de onde vieram os dados. Vira link na linha "Dados" do card. */
+    source: z.string().url().optional(),
     repo: z.string().url().optional(),
+    /** Estrelas do repositório, mostradas no botão do GitHub. */
+    stars: z.number().int().nonnegative().optional(),
     demo: z.string().url().optional(),
     /**
      * Print do painel/produto, exibido dentro de um monitor desenhado em CSS.

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CaseCard from '../CaseCard.astro';
+import ProjectPlate from '../ProjectPlate.astro';
 import { AREAS, type Area } from '../../consts';
-import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 import { getCases, caseSlug, countByArea } from '../../lib/cases';
+import { kindOf, KIND_LABEL } from '../../lib/art';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -15,10 +16,31 @@ const activeAreas = (Object.keys(AREAS) as Area[]).filter((a) => counts[a] > 0);
 <BaseLayout title={t('cases.title')} description={t('cases.lead')}>
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">{lang === 'pt' ? 'Carteira' : 'Portfolio'}</span>
-        <h1 class="h1">{t('cases.title')}</h1>
-        <p class="lead">{t('cases.lead')}</p>
+      <div class="top">
+        <div class="section-head top__head">
+          <span class="eyebrow">{lang === 'pt' ? 'Carteira' : 'Portfolio'}</span>
+          <h1 class="h1">{t('cases.title')}</h1>
+          <p class="lead">{t('cases.lead')}</p>
+        </div>
+
+        {
+          cases.length > 0 && (
+            <nav class="index" aria-label={t('cases.index')}>
+              <h2 class="index__title mono">{t('cases.index')}</h2>
+              <ol id="case-index">
+                {cases.map((c) => (
+                  <li>
+                    <a href={`#p-${caseSlug(c)}`}>
+                      <span class="index__name">{c.data.title}</span>
+                      <span class="index__kind mono">{KIND_LABEL[kindOf(c.data.kind, c.data.areas)][lang]}</span>
+                      <span class="index__year mono">{c.data.published.getFullYear()}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
       </div>
 
       {
@@ -40,21 +62,9 @@ const activeAreas = (Object.keys(AREAS) as Area[]).filter((a) => counts[a] > 0);
 
       {
         cases.length > 0 ? (
-          <div class="grid grid--3" id="case-grid">
-            {cases.map((c, i) => (
-              <div class="case-slot" data-areas={c.data.areas.join(' ')}>
-                <CaseCard
-                  href={localizedPath(lang, route(lang, 'projects'), caseSlug(c))}
-                  lang={lang}
-                  title={c.data.title}
-                  summary={c.data.summary}
-                  headline={c.data.headline}
-                  areas={c.data.areas}
-                  stack={c.data.stack}
-                  period={c.data.period}
-                  index={i + 1}
-                />
-              </div>
+          <div class="plates" id="case-list">
+            {cases.map((c) => (
+              <ProjectPlate entry={c} lang={lang} />
             ))}
           </div>
         ) : (
@@ -68,23 +78,71 @@ const activeAreas = (Object.keys(AREAS) as Area[]).filter((a) => counts[a] > 0);
 </BaseLayout>
 
 <style>
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+    margin-bottom: clamp(34px, 5vw, 56px);
+  }
+
+  .top__head {
+    margin-bottom: 0;
+  }
+
+  .index__title {
+    color: var(--fg-mute);
+    font-weight: 500;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--fg);
+  }
+
+  .index a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .index__name {
+    font-weight: 560;
+    line-height: 1.35;
+  }
+
+  .index a:hover .index__name {
+    color: var(--accent);
+  }
+
+  .index__kind,
+  .index__year {
+    color: var(--fg-mute);
+    white-space: nowrap;
+  }
+
+  .index__year {
+    font-variant-numeric: tabular-nums;
+  }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: clamp(26px, 3.4vw, 38px);
+    margin-bottom: clamp(28px, 4vw, 48px);
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 14px;
+    min-height: 44px;
+    padding: 0 16px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: transparent;
     color: var(--fg-dim);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     cursor: pointer;
     transition:
       color 0.16s var(--ease),
@@ -104,51 +162,61 @@ const activeAreas = (Object.keys(AREAS) as Area[]).filter((a) => counts[a] > 0);
   }
 
   .chip__n {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     opacity: 0.7;
   }
 
-  .case-slot {
-    display: flex;
-  }
-
-  .case-slot > :global(*) {
-    width: 100%;
-  }
-
-  .case-slot[hidden] {
-    display: none;
+  .plates {
+    display: grid;
+    gap: clamp(44px, 6vw, 80px);
   }
 
   .empty {
     margin-top: 8px;
   }
+
+  @media (max-width: 860px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 440px) {
+    .index__kind {
+      display: none;
+    }
+  }
 </style>
 
 <script>
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chip'));
-  const slots = Array.from(document.querySelectorAll<HTMLElement>('.case-slot'));
+  const plates = Array.from(document.querySelectorAll<HTMLElement>('.plate'));
   const empty = document.getElementById('filter-empty');
 
-  chips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const area = chip.dataset.area ?? 'all';
-
-      chips.forEach((c) => {
-        const on = c === chip;
-        c.classList.toggle('is-on', on);
-        c.setAttribute('aria-pressed', String(on));
-      });
-
-      let shown = 0;
-      slots.forEach((slot) => {
-        const areas = (slot.dataset.areas ?? '').split(' ');
-        const show = area === 'all' || areas.includes(area);
-        slot.hidden = !show;
-        if (show) shown += 1;
-      });
-
-      if (empty) empty.hidden = shown > 0;
+  const filter = (area: string) => {
+    chips.forEach((c) => {
+      const on = (c.dataset.area ?? 'all') === area;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', String(on));
     });
+
+    let shown = 0;
+    plates.forEach((p) => {
+      const show = area === 'all' || (p.dataset.areas ?? '').split(' ').includes(area);
+      p.hidden = !show;
+      if (show) shown += 1;
+    });
+
+    if (empty) empty.hidden = shown > 0;
+  };
+
+  chips.forEach((chip) => chip.addEventListener('click', () => filter(chip.dataset.area ?? 'all')));
+
+  // Clicar no índice um projeto escondido pelo filtro volta para "Todos".
+  document.getElementById('case-index')?.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a');
+    const id = a?.getAttribute('href')?.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target?.hidden) filter('all');
   });
 </script>

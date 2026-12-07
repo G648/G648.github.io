@@ -16,6 +16,18 @@ const t = useTranslations(lang);
 const hasCv = existsSync('public/cv.pdf');
 
 /**
+ * A foto também só aparece se existir: public/fotoProfissional.jpg ou public/foto.jpg
+ * (ou .jpeg, .png, .webp). Ela é recortada em quadrado, a partir do topo;
+ * use pelo menos 400 × 400 px.
+ */
+const photoFile = ['fotoProfissional.jpg', 'foto.jpg', 'foto.jpeg', 'foto.png', 'foto.webp'].find((f) =>
+  existsSync(`public/${f}`)
+);
+const photo = photoFile
+  ? `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/${photoFile}`
+  : undefined;
+
+/**
  * Escrito a partir do seu currículo. Ajuste o que não soar como você —
  * é o texto mais pessoal do site e precisa sair na sua voz.
  */
@@ -86,6 +98,18 @@ const bio = {
         </div>
 
         <aside class="about__side">
+          {
+            photo && (
+              <img
+                class="about__photo"
+                src={photo}
+                alt={lang === 'pt' ? `Foto de ${SITE.name}` : `Photo of ${SITE.name}`}
+                width="400"
+                height="400"
+                decoding="async"
+              />
+            )
+          }
           <div class="card about__facts">
             <dl>
               <div>
@@ -231,6 +255,23 @@ const bio = {
 
   .about__actions {
     margin-top: 30px;
+  }
+
+  .about__side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .about__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--bg-elev-2);
   }
 
   .about__facts dl {

@@ -1,0 +1,223 @@
+---
+/**
+ * Um projeto como prancha: desenho (ou print) à esquerda, ficha técnica à
+ * direita. No celular, o desenho fica em cima da ficha.
+ *
+ * O print vem de `dashboard` no frontmatter. Sem print, entra o desenho do
+ * tipo do projeto (`kind`), gerado em src/lib/art.ts.
+ */
+import type { Lang } from '../i18n/ui';
+import { useTranslations, localizedPath, route } from '../i18n/utils';
+import { caseSlug, type CaseEntry } from '../lib/cases';
+import { art, kindOf, KIND_LABEL } from '../lib/art';
+
+interface Props {
+  entry: CaseEntry;
+  lang: Lang;
+}
+
+const { entry, lang } = Astro.props;
+const t = useTranslations(lang);
+const d = entry.data;
+const slug = caseSlug(entry);
+const href = localizedPath(lang, route(lang, 'projects'), slug);
+const kind = kindOf(d.kind, d.areas);
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const img = d.dashboard
+  ? d.dashboard.src.startsWith('http')
+    ? d.dashboard.src
+    : `${base}${d.dashboard.src.startsWith('/') ? '' : '/'}${d.dashboard.src}`
+  : undefined;
+
+const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<article class="plate" id={`p-${slug}`} data-areas={d.areas.join(' ')}>
+  {
+    d.demo ? (
+      <a class="plate__url mono" href={d.demo} target="_blank" rel="noopener">
+        {host(d.demo)} ↗
+      </a>
+    ) : d.repo ? (
+      <span class="plate__url mono">{host(d.repo)}</span>
+    ) : null
+  }
+
+  <div class="plate__card">
+    <a
+      class="plate__fig"
+      href={href}
+      tabindex="-1"
+      aria-hidden="true"
+      style={img && d.dashboard?.ratio ? `aspect-ratio: ${d.dashboard.ratio}` : undefined}
+    >
+      {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <Fragment set:html={art(kind, slug)} />}
+    </a>
+
+    <div class="plate__body">
+      <p class="plate__kind mono">{KIND_LABEL[kind][lang]}</p>
+      <h3 class="plate__title"><a href={href}>{d.title}</a></h3>
+      <p class="plate__desc">{d.summary}</p>
+
+      <dl class="sheet">
+        <dt>{t('cases.data')}</dt>
+        <dd>{d.source ? <a href={d.source} target="_blank" rel="noopener">{d.context}</a> : d.context}</dd>
+        <dt>{t('case.period')}</dt>
+        <dd>{d.period}</dd>
+        <dt>{t('case.impact')}</dt>
+        <dd class="sheet__res">{d.headline}</dd>
+      </dl>
+
+      {
+        d.stack.length > 0 && (
+          <ul class="tag-row plate__tags">
+            {d.stack.map((s) => (
+              <li class="tag">{s}</li>
+            ))}
+          </ul>
+        )
+      }
+
+      <div class="btn-row">
+        <a class="btn btn--primary btn--sm" href={href}>{t('cases.read')}</a>
+        {
+          d.demo && (
+            <a class="btn btn--ghost btn--sm" href={d.demo} target="_blank" rel="noopener">
+              {t('case.demo')} ↗
+            </a>
+          )
+        }
+        {
+          d.repo && (
+            <a class="btn btn--ghost btn--sm" href={d.repo} target="_blank" rel="noopener">
+              GitHub{d.stars ? <span class="plate__star mono">★ {d.stars}</span> : null}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .plate[hidden] {
+    display: none;
+  }
+
+  .plate__url {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--fg-mute);
+    overflow-wrap: anywhere;
+  }
+
+  a.plate__url:hover {
+    color: var(--accent);
+  }
+
+  .plate__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    border-top: 1.5px solid var(--fg);
+  }
+
+  .plate__fig {
+    position: relative;
+    display: block;
+    align-self: start;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-elev-2);
+  }
+
+  .plate__fig :global(svg),
+  .plate__fig img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .plate__body {
+    padding: 22px 0 0 clamp(20px, 3vw, 44px);
+  }
+
+  .plate__kind {
+    color: var(--fg-mute);
+    margin-bottom: 8px;
+  }
+
+  .plate__title {
+    font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+    text-wrap: balance;
+    margin-bottom: 12px;
+  }
+
+  .plate__title a:hover {
+    color: var(--accent);
+  }
+
+  .plate__desc {
+    color: var(--fg-dim);
+    line-height: 1.6;
+    margin-bottom: 18px;
+    max-width: 34em;
+  }
+
+  .sheet {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 20px;
+    margin-bottom: 18px;
+    font-size: 0.94rem;
+  }
+
+  .sheet dt,
+  .sheet dd {
+    margin: 0;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sheet dt {
+    color: var(--fg-mute);
+  }
+
+  .sheet dd a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line-strong);
+  }
+
+  .sheet dd a:hover {
+    color: var(--accent);
+  }
+
+  .sheet__res {
+    font-weight: 600;
+  }
+
+  .plate__tags {
+    margin-bottom: 20px;
+  }
+
+  .plate__star {
+    font-size: 0.78rem;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 820px) {
+    .plate__card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plate__body {
+      padding: 20px 0 0;
+    }
+  }
+</style>

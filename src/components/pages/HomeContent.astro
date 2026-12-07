@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
-import CaseCard from '../CaseCard.astro';
+import ProjectPlate from '../ProjectPlate.astro';
 import { SITE, visibleStats, STACK, PILLARS, AREAS } from '../../consts';
 import { getLangFromUrl, useTranslations, localizedPath, route } from '../../i18n/utils';
-import { getFeaturedCases, caseSlug } from '../../lib/cases';
+import { getFeaturedCases } from '../../lib/cases';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -115,19 +115,9 @@ const pipeline =
 
       {
         featured.length > 0 ? (
-          <div class="grid grid--3">
-            {featured.map((c, i) => (
-              <CaseCard
-                href={localizedPath(lang, route(lang, 'projects'), caseSlug(c))}
-                lang={lang}
-                title={c.data.title}
-                summary={c.data.summary}
-                headline={c.data.headline}
-                areas={c.data.areas}
-                stack={c.data.stack}
-                period={c.data.period}
-                index={i + 1}
-              />
+          <div class="plates">
+            {featured.map((c) => (
+              <ProjectPlate entry={c} lang={lang} />
             ))}
           </div>
         ) : (
@@ -318,6 +308,12 @@ const pipeline =
     color: var(--fg-dim);
     font-size: 0.95rem;
     line-height: 1.62;
+  }
+
+  /* ---------- projetos ---------- */
+  .plates {
+    display: grid;
+    gap: clamp(44px, 6vw, 80px);
   }
 
   /* ---------- stack ---------- */
